@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use reqwest::Client;
 use serde::Deserialize;
 
@@ -35,7 +35,9 @@ impl TerraformRegistryClient {
     }
 
     async fn do_request(&self, source: &str) -> Result<TerraformRegistryProviderResponse> {
-        let (namespace, name) = source.split_once('/').unwrap();
+        let (namespace, name) = source
+            .split_once('/')
+            .ok_or_else(|| anyhow!("Expect: {{repo}}/{{package}}, got: {source}"))?;
         let url = format!("https://registry.terraform.io/v1/providers/{namespace}/{name}");
         let result: TerraformRegistryProviderResponse =
             self.client.get(url).send().await?.json().await?;

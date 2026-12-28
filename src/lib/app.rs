@@ -3,7 +3,7 @@ use anyhow::Result;
 use crate::cli::{Cli, Commands};
 use crate::collector::TerraformCollector;
 use crate::printer::TerraformTablePrinter;
-use crate::registry::TerraformRegistryClient;
+use crate::registry::{ArtifactHubRegistryClient, TerraformRegistryClient};
 use crate::tracing::init_tracing;
 
 pub async fn run() -> Result<()> {
@@ -27,7 +27,11 @@ pub async fn run() -> Result<()> {
             println!("{table}");
         }
 
-        Commands::ArtifactHub => {}
+        Commands::ArtifactHub => {
+            let sources = Vec::new();
+            let registry_client = ArtifactHubRegistryClient::new();
+            let _registry_responses = registry_client.do_requests(sources).await?;
+        }
     }
 
     Ok(())
