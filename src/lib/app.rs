@@ -3,7 +3,7 @@ use anyhow::Result;
 use crate::cli::Cli;
 use crate::collector::Collector;
 use crate::printer::TablePrinter;
-use crate::registry::RegistryClient;
+use crate::registry::TerraformRegistryClient;
 use crate::tracing::init_tracing;
 
 pub async fn run() -> Result<()> {
@@ -15,7 +15,7 @@ pub async fn run() -> Result<()> {
     let collect = collector.collect()?;
     let sources = collect.keys().cloned().collect::<Vec<String>>();
 
-    let registry_client = RegistryClient::new();
+    let registry_client = TerraformRegistryClient::new();
     let registry_responses = registry_client.do_requests(sources).await?;
 
     let printer = TablePrinter::default();

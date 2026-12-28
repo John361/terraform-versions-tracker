@@ -5,15 +5,15 @@ use reqwest::Client;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
-pub struct RegistryProviderResponse {
+pub struct TerraformRegistryProviderResponse {
     pub version: String,
 }
 
-pub struct RegistryClient {
+pub struct TerraformRegistryClient {
     client: Client,
 }
 
-impl RegistryClient {
+impl TerraformRegistryClient {
     pub fn new() -> Self {
         Self {
             client: Client::new(),
@@ -23,7 +23,7 @@ impl RegistryClient {
     pub async fn do_requests(
         &self,
         sources: Vec<String>,
-    ) -> Result<HashMap<String, RegistryProviderResponse>> {
+    ) -> Result<HashMap<String, TerraformRegistryProviderResponse>> {
         let mut result = HashMap::new();
 
         for source in sources.iter() {
@@ -34,10 +34,11 @@ impl RegistryClient {
         Ok(result)
     }
 
-    async fn do_request(&self, source: &str) -> Result<RegistryProviderResponse> {
+    async fn do_request(&self, source: &str) -> Result<TerraformRegistryProviderResponse> {
         let (namespace, name) = source.split_once('/').unwrap();
         let url = format!("https://registry.terraform.io/v1/providers/{namespace}/{name}");
-        let result: RegistryProviderResponse = self.client.get(url).send().await?.json().await?;
+        let result: TerraformRegistryProviderResponse =
+            self.client.get(url).send().await?.json().await?;
 
         Ok(result)
     }
