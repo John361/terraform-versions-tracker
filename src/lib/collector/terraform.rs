@@ -27,11 +27,11 @@ impl TerraformProviderVersion {
     }
 }
 
-pub struct Collector {
+pub struct TerraformCollector {
     base_path: PathBuf,
 }
 
-impl Collector {
+impl TerraformCollector {
     pub fn new(base_path: PathBuf) -> Self {
         Self { base_path }
     }
