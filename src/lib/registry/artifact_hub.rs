@@ -1,11 +1,12 @@
 use std::collections::HashMap;
 
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use reqwest::Client;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
 pub struct ArtifactHubRegistryProviderResponse {
+    pub name: String,
     pub version: String,
 }
 
@@ -35,10 +36,12 @@ impl ArtifactHubRegistryClient {
     }
 
     async fn do_request(&self, source: &str) -> Result<ArtifactHubRegistryProviderResponse> {
-        let (namespace, name) = source
-            .split_once('/')
-            .ok_or_else(|| anyhow!("Expect: {{namespace}}/{{package}}, got: {source}"))?;
-        let url = format!("https://artifacthub.io/api/v1/packages/helm/{namespace}/{name}");
+        let mut parts = source.splitn(3, '/');
+        let (Some(kind), Some(namespace), Some(name)) = (parts.next(), parts.next(), parts.next())
+        else {
+            anyhow::bail!("Expected: {{kind}}/{{namespace}}/{{package}}, got: {source}");
+        };
+        let url = format!("https://artifacthub.io/api/v1/packages/{kind}/{namespace}/{name}");
         let result: ArtifactHubRegistryProviderResponse =
             self.client.get(url).send().await?.json().await?;
 
