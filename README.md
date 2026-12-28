@@ -24,7 +24,7 @@ Managing Terraform stacks spread across many directories makes it easy to lose t
 
 ## Usage
 ```bash
-terraform-versions-tracker --path /path/to/terraform/root
+terraform-versions-tracker --path /path/to/terraform/root terraform
 ```
 
 ## Example Input
