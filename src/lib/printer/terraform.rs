@@ -6,7 +6,7 @@ use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
 use crate::collector::TerraformProviderVersion;
 use crate::registry::TerraformRegistryProviderResponse;
 
-pub struct ProviderReport {
+pub struct TerraformProviderReport {
     pub name: String,
     pub current_versions: Vec<String>,
     pub latest_version: String,
@@ -14,14 +14,14 @@ pub struct ProviderReport {
 }
 
 #[derive(Default)]
-pub struct TablePrinter {}
+pub struct TerraformTablePrinter {}
 
-impl TablePrinter {
+impl TerraformTablePrinter {
     pub fn build_reports(
         &self,
         local: HashMap<String, Vec<TerraformProviderVersion>>,
         registry: HashMap<String, TerraformRegistryProviderResponse>,
-    ) -> Vec<ProviderReport> {
+    ) -> Vec<TerraformProviderReport> {
         let mut reports = Vec::new();
 
         for (source, versions) in local {
@@ -46,7 +46,7 @@ impl TablePrinter {
                 .map(|r| r.version.clone())
                 .unwrap_or_else(|| "?".to_string());
 
-            reports.push(ProviderReport {
+            reports.push(TerraformProviderReport {
                 name,
                 current_versions,
                 latest_version: latest,
@@ -58,7 +58,7 @@ impl TablePrinter {
         reports
     }
 
-    pub fn build_table(&self, reports: Vec<ProviderReport>) -> Table {
+    pub fn build_table(&self, reports: Vec<TerraformProviderReport>) -> Table {
         let mut table = Table::new();
         table
             .set_content_arrangement(ContentArrangement::Dynamic)
