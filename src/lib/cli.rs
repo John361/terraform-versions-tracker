@@ -10,6 +10,9 @@ use clap::Parser;
     bin_name = "terraform-versions-tracker"
 )]
 pub struct Cli {
+    #[command(subcommand)]
+    pub command: Commands,
+
     #[arg(long = "path", required = true, help = "Base path to scan (required)")]
     pub path: PathBuf,
 }
@@ -28,14 +31,36 @@ impl Cli {
     }
 }
 
+#[derive(Debug, Parser)]
+pub enum Commands {
+    #[command(about = "Terraform")]
+    Terraform,
+
+    #[command(about = "ArtifactHub")]
+    ArtifactHub,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use clap::error::ErrorKind;
 
     #[test]
-    fn test_cli_load_success() {
-        let args = vec!["terraform-versions-tracker", "--path", "/tmp"];
+    fn test_cli_load_terraform_success() {
+        let args = vec!["terraform-versions-tracker", "--path", "/tmp", "terraform"];
+        let cli = Cli::try_load_from(args).unwrap();
+
+        assert_eq!(cli.path, PathBuf::from("/tmp"));
+    }
+
+    #[test]
+    fn test_cli_load_artifacthub_success() {
+        let args = vec![
+            "terraform-versions-tracker",
+            "--path",
+            "/tmp",
+            "artifact-hub",
+        ];
         let cli = Cli::try_load_from(args).unwrap();
 
         assert_eq!(cli.path, PathBuf::from("/tmp"));

@@ -6,16 +6,18 @@ use hcl::{Body, Expression};
 use walkdir::WalkDir;
 
 #[derive(Debug)]
-pub struct ProviderVersion {
+pub struct TerraformProviderVersion {
     pub name: String,
     pub source: String,
     pub version: String,
     pub path: PathBuf,
 }
 
-impl ProviderVersion {
-    fn group_by_source(values: Vec<ProviderVersion>) -> HashMap<String, Vec<ProviderVersion>> {
-        let mut map: HashMap<String, Vec<ProviderVersion>> = HashMap::new();
+impl TerraformProviderVersion {
+    fn group_by_source(
+        values: Vec<TerraformProviderVersion>,
+    ) -> HashMap<String, Vec<TerraformProviderVersion>> {
+        let mut map: HashMap<String, Vec<TerraformProviderVersion>> = HashMap::new();
 
         for pv in values {
             map.entry(pv.source.clone()).or_default().push(pv);
@@ -25,16 +27,16 @@ impl ProviderVersion {
     }
 }
 
-pub struct Collector {
+pub struct TerraformCollector {
     base_path: PathBuf,
 }
 
-impl Collector {
+impl TerraformCollector {
     pub fn new(base_path: PathBuf) -> Self {
         Self { base_path }
     }
 
-    pub fn collect(&self) -> Result<HashMap<String, Vec<ProviderVersion>>> {
+    pub fn collect(&self) -> Result<HashMap<String, Vec<TerraformProviderVersion>>> {
         let mut result = Vec::new();
 
         for entry in WalkDir::new(&self.base_path) {
@@ -50,10 +52,10 @@ impl Collector {
             }
         }
 
-        Ok(ProviderVersion::group_by_source(result))
+        Ok(TerraformProviderVersion::group_by_source(result))
     }
 
-    fn extract(&self, path: &Path) -> Result<Vec<ProviderVersion>> {
+    fn extract(&self, path: &Path) -> Result<Vec<TerraformProviderVersion>> {
         let content =
             std::fs::read_to_string(path).context(format!("Failed to read {}", path.display()))?;
         let hcl: Body =
@@ -83,7 +85,7 @@ impl Collector {
                                 }
                             }
 
-                            result.push(ProviderVersion {
+                            result.push(TerraformProviderVersion {
                                 name,
                                 source,
                                 version,

@@ -3,10 +3,10 @@ use std::path::PathBuf;
 
 use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
 
-use crate::collector::ProviderVersion;
-use crate::registry::RegistryProviderResponse;
+use crate::collector::ArtifactHubProviderVersion;
+use crate::registry::ArtifactHubRegistryProviderResponse;
 
-pub struct ProviderReport {
+pub struct ArtifactHubProviderReport {
     pub name: String,
     pub current_versions: Vec<String>,
     pub latest_version: String,
@@ -14,18 +14,18 @@ pub struct ProviderReport {
 }
 
 #[derive(Default)]
-pub struct TablePrinter {}
+pub struct ArtifactHubTablePrinter {}
 
-impl TablePrinter {
+impl ArtifactHubTablePrinter {
     pub fn build_reports(
         &self,
-        local: HashMap<String, Vec<ProviderVersion>>,
-        registry: HashMap<String, RegistryProviderResponse>,
-    ) -> Vec<ProviderReport> {
+        local: HashMap<String, Vec<ArtifactHubProviderVersion>>,
+        registry: HashMap<String, ArtifactHubRegistryProviderResponse>,
+    ) -> Vec<ArtifactHubProviderReport> {
         let mut reports = Vec::new();
 
         for (source, versions) in local {
-            let name = versions[0].name.clone();
+            let name = format!("{}/{}", versions[0].namespace, versions[0].name);
 
             let current_versions: Vec<String> = versions
                 .iter()
@@ -46,7 +46,7 @@ impl TablePrinter {
                 .map(|r| r.version.clone())
                 .unwrap_or_else(|| "?".to_string());
 
-            reports.push(ProviderReport {
+            reports.push(ArtifactHubProviderReport {
                 name,
                 current_versions,
                 latest_version: latest,
@@ -58,7 +58,7 @@ impl TablePrinter {
         reports
     }
 
-    pub fn build_table(&self, reports: Vec<ProviderReport>) -> Table {
+    pub fn build_table(&self, reports: Vec<ArtifactHubProviderReport>) -> Table {
         let mut table = Table::new();
         table
             .set_content_arrangement(ContentArrangement::Dynamic)
