@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use comfy_table::{Attribute, Cell, Color, ContentArrangement, Table};
 
-use crate::collector::ProviderVersion;
+use crate::collector::TerraformProviderVersion;
 use crate::registry::TerraformRegistryProviderResponse;
 
 pub struct ProviderReport {
@@ -19,7 +19,7 @@ pub struct TablePrinter {}
 impl TablePrinter {
     pub fn build_reports(
         &self,
-        local: HashMap<String, Vec<ProviderVersion>>,
+        local: HashMap<String, Vec<TerraformProviderVersion>>,
         registry: HashMap<String, TerraformRegistryProviderResponse>,
     ) -> Vec<ProviderReport> {
         let mut reports = Vec::new();
