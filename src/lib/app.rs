@@ -1,7 +1,7 @@
 use anyhow::Result;
 
 use crate::cli::{Cli, Commands};
-use crate::collector::TerraformCollector;
+use crate::collector::{ArtifactHubCollector, TerraformCollector};
 use crate::printer::TerraformTablePrinter;
 use crate::registry::{ArtifactHubRegistryClient, TerraformRegistryClient};
 use crate::tracing::init_tracing;
@@ -28,7 +28,10 @@ pub async fn run() -> Result<()> {
         }
 
         Commands::ArtifactHub => {
+            let collector = ArtifactHubCollector::new(cli.path);
+            let _collect = collector.collect()?;
             let sources = Vec::new();
+
             let registry_client = ArtifactHubRegistryClient::new();
             let _registry_responses = registry_client.do_requests(sources).await?;
         }
