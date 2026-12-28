@@ -10,6 +10,8 @@ pub struct ArtifactHubProviderVersion {
     pub kind: String,
     pub namespace: String,
     pub name: String,
+    pub version: String,
+    pub path: PathBuf,
 }
 
 #[derive(Debug, Deserialize)]
@@ -73,7 +75,9 @@ impl ArtifactHubCollector {
             return Ok(vec![ArtifactHubProviderVersion {
                 kind: "Unknown".to_string(),
                 namespace: "Unknown".to_string(),
-                name: path.display().to_string(),
+                name: "Unknown".to_string(),
+                version: "Unknown".to_string(),
+                path: path.to_path_buf(),
             }]);
         };
 
@@ -92,6 +96,8 @@ impl ArtifactHubCollector {
             kind: kind.to_string(),
             namespace: repo.to_string(),
             name: name.to_string(),
+            version: "Unknown".to_string(), // TODO
+            path: path.to_path_buf(),
         }])
     }
 }

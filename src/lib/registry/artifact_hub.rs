@@ -6,7 +6,6 @@ use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
 pub struct ArtifactHubRegistryProviderResponse {
-    pub name: String,
     pub version: String,
 }
 
